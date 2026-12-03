@@ -102,3 +102,11 @@ def test_lineas_correctas():
     findings = lint_sql((FIX / "peligrosa.sql").read_text(encoding="utf-8"))
     drop = next(f for f in findings if f.rule_id == "SG001")
     assert drop.line == 11
+
+
+def test_concurrently_en_transaccion():
+    sql = "BEGIN;\nCREATE INDEX CONCURRENTLY ix ON t (a);\nCOMMIT;\nCREATE INDEX CONCURRENTLY ix2 ON t (b);"
+    found = [f for f in lint_sql(sql, Config(dialect="postgres")) if f.rule_id == "SG012"]
+    assert [f.line for f in found] == [2]
+    assert "SG012" not in ids("START TRANSACTION; DROP INDEX CONCURRENTLY ix; ROLLBACK;")
+    assert "SG012" in ids("START TRANSACTION; DROP INDEX CONCURRENTLY ix; ROLLBACK;", "postgres")

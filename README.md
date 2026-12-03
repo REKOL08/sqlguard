@@ -52,6 +52,7 @@ Códigos de salida: `0` sin hallazgos sobre el umbral, `1` hay hallazgos (`--fai
 | SG009 | fk-without-index | warning | Llave foránea sin índice en la misma migración | todos |
 | SG010 | fk-not-valid | warning | FK agregada sin `NOT VALID` | postgres |
 | SG011 | view-select-star | info | Vista definida con `SELECT *` | todos |
+| SG012 | concurrently-in-transaction | error | `CONCURRENTLY` dentro de `BEGIN`/`COMMIT` | postgres |
 
 `sqlguard --list-rules` muestra la lista desde la terminal.
 
