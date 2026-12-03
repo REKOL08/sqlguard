@@ -1,0 +1,33 @@
+name: "sqlguard"
+description: "Audita migraciones SQL y anota los cambios peligrosos en el pull request."
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  paths:
+    description: "Archivos o carpetas a auditar (separados por espacios)."
+    required: true
+  dialect:
+    description: "generic, postgres, mysql o sqlite."
+    required: false
+    default: "generic"
+  fail-on:
+    description: "Severidad mínima que hace fallar el paso: info, warning o error."
+    required: false
+    default: "warning"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - shell: bash
+      env:
+        SG_PATHS: ${{ inputs.paths }}
+        SG_DIALECT: ${{ inputs.dialect }}
+        SG_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        # shellcheck disable=SC2086
+        sqlguard $SG_PATHS -d "$SG_DIALECT" --fail-on "$SG_FAIL_ON" -f github
