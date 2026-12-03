@@ -97,6 +97,18 @@ jobs:
 
 Los hallazgos aparecen como anotaciones en los archivos del PR.
 
+## pre-commit
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/REKOL08/sqlguard
+    rev: v0.1.0
+    hooks:
+      - id: sqlguard
+        args: [--dialect, postgres]
+```
+
 ## Desarrollo
 
 ```bash

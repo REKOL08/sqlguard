@@ -1,0 +1,6 @@
+- id: sqlguard
+  name: sqlguard
+  description: Audita migraciones SQL y detecta cambios peligrosos.
+  entry: sqlguard
+  language: python
+  types: [sql]
