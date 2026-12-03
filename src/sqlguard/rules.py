@@ -202,6 +202,19 @@ def _select_star_view(stmts, dialect):
                 "Enumera las columnas explícitamente."
 
 
+def _concurrent_in_transaction(stmts, dialect):
+    """CONCURRENTLY no puede ejecutarse dentro de un bloque de transacción en PostgreSQL."""
+    in_tx = False
+    for s in stmts:
+        norm = s.normalized
+        if re.match(r"^(BEGIN|START\s+TRANSACTION)\b", norm) and not norm.startswith("BEGIN ATOMIC"):
+            in_tx = True
+        elif re.match(r"^(COMMIT|END|ROLLBACK)\b", norm) and not re.match(r"^ROLLBACK\s+TO\b", norm):
+            in_tx = False
+        elif in_tx and re.match(r"^(CREATE\s+(UNIQUE\s+)?INDEX|DROP\s+INDEX|REINDEX\s+\w+)\s+CONCURRENTLY\b", norm):
+            yield s, "CONCURRENTLY dentro de BEGIN/COMMIT falla en PostgreSQL (no se permite en un bloque de transacción).",                 "Saca la sentencia del bloque de transacción o ponla en una migración aparte sin transacción."
+
+
 def _split_top_level(body: str) -> list[str]:
     parts, depth, cur = [], 0, []
     for ch in body:
@@ -233,6 +246,8 @@ RULES: list[Rule] = [
     Rule("SG010", "fk-not-valid", Severity.WARNING, "FK agregada sin NOT VALID (PostgreSQL)", _fk_validated,
          frozenset({"postgres"})),
     Rule("SG011", "view-select-star", Severity.INFO, "Vista definida con SELECT *", _select_star_view),
+    Rule("SG012", "concurrently-in-transaction", Severity.ERROR, "CONCURRENTLY dentro de una transacción (PostgreSQL)",
+         _concurrent_in_transaction, frozenset({"postgres"})),
 ]
 
 RULES_BY_ID = {r.rule_id: r for r in RULES}
