@@ -25,6 +25,7 @@ sqlguard -d postgres V12__pedidos.sql   # activa reglas específicas de PostgreS
 sqlguard -f sarif -o sqlguard.sarif migraciones/
 git diff --name-only main -- '*.sql' | xargs sqlguard --fail-on error
 cat cambio.sql | sqlguard -             # desde stdin
+sqlguard migraciones/ --exclude 'legacy/*' --exclude 'V1__*.sql'   # omite migraciones históricas
 ```
 
 Ejemplo de salida:
