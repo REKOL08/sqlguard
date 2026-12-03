@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -84,12 +85,20 @@ def lint_sql(sql: str, config: Config | None = None, filename: str = "<stdin>") 
     return findings
 
 
-def lint_paths(paths: list[Path], config: Config | None = None) -> list[Finding]:
+def is_excluded(path: Path, patterns: list[str]) -> bool:
+    """True si la ruta coincide con algún patrón glob (por ruta completa o por nombre de archivo)."""
+    posix = path.as_posix()
+    return any(fnmatch.fnmatch(posix, pat) or fnmatch.fnmatch(path.name, pat)
+               or fnmatch.fnmatch(posix, f"*/{pat}") for pat in patterns)
+
+
+def lint_paths(paths: list[Path], config: Config | None = None, exclude: list[str] | None = None) -> list[Finding]:
+    exclude = exclude or []
     files: list[Path] = []
     for p in paths:
         if p.is_dir():
-            files.extend(sorted(p.rglob("*.sql")))
-        else:
+            files.extend(f for f in sorted(p.rglob("*.sql")) if not is_excluded(f, exclude))
+        elif not is_excluded(p, exclude):
             files.append(p)
     findings: list[Finding] = []
     for f in files:

@@ -27,6 +27,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Severidad mínima que hace fallar (exit 1). Por defecto: warning.")
     p.add_argument("--disable", action="append", default=[], metavar="REGLA",
                    help="Desactiva una regla por id o nombre (repetible).")
+    p.add_argument("--exclude", action="append", default=[], metavar="PATRON",
+                   help="Excluye archivos por patrón glob, p. ej. 'legacy/*' o 'V1__*.sql' (repetible).")
     p.add_argument("--config", type=Path, help="Ruta a un archivo de configuración TOML.")
     p.add_argument("--list-rules", action="store_true", help="Muestra las reglas disponibles y sale.")
     p.add_argument("-V", "--version", action="version", version=f"sqlguard {__version__}")
@@ -67,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"sqlguard: no existe {raw}", file=sys.stderr)
                 return EXIT_USAGE
             paths.append(path)
-    findings.extend(lint_paths(paths, config))
+    findings.extend(lint_paths(paths, config, args.exclude))
 
     report = RENDERERS[args.format](findings)
     if args.output:

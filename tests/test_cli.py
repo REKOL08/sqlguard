@@ -53,6 +53,15 @@ def test_disable_y_list_rules(tmp_path, capsys):
     assert main([str(f), "--disable", "nada"]) == 2
 
 
+def test_exclude(tmp_path):
+    (tmp_path / "legacy").mkdir()
+    (tmp_path / "legacy" / "V1__vieja.sql").write_text("DROP TABLE x;", encoding="utf-8")
+    (tmp_path / "V2__nueva.sql").write_text("SELECT 1;", encoding="utf-8")
+    assert main([str(tmp_path)]) == 1
+    assert main([str(tmp_path), "--exclude", "legacy/*"]) == 0
+    assert main([str(tmp_path), "--exclude", "V1__*.sql"]) == 0
+
+
 def test_config_en_pyproject(tmp_path, monkeypatch):
     (tmp_path / "pyproject.toml").write_text('[tool.sqlguard]\ndisable = ["SG008"]\n', encoding="utf-8")
     (tmp_path / "m.sql").write_text("TRUNCATE t;", encoding="utf-8")
